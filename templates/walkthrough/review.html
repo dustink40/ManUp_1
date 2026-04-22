@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Walkthrough Review{% endblock %}
+
+{% block header %}
+<h1 class="page-title">Walkthrough – {{ job.job_name }}</h1>
+
+<div class="actions-inline">
+    <a href="{{ url_for('job_details', job_id=job.job_id) }}" class="btn btn-secondary">
+        Back to Job
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<form method="post" class="form-section">
+
+{% set ns = namespace(last_id=0) %}
+
+{% for task in tasks %}
+
+    {% if task.finding_id != ns.last_id %}
+    <div class="card walkthrough-item">
+
+        <div class="card-header">
+            <div class="header-text">
+                <strong class="area-name">{{ task.category_name }}</strong>
+                <span class="dash">—</span>
+                <span class="problem-text">{{ task.problem_text }}</span>
+            </div>
+        </div>
+
+        <div class="card-body">
+            
+            {% if task.notes %}
+            <div style="margin-bottom: 10px;">
+                <strong>Original Notes:</strong> <em>{{ task.notes }}</em>
+            </div>
+            {% endif %}
+
+            <div style="margin-bottom: 15px;">
+                {% for img_row in tasks %}
+                    {% if img_row.finding_id == task.finding_id and img_row.filename %}
+                        <a href="{{ url_for('static', filename='uploads/' + img_row.filename) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + img_row.filename) }}"
+                                 style="width: 80px; height: 80px; object-fit: cover; border: 1px solid #ccc; margin-right: 5px; border-radius: 4px; display: inline-block;">
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label>Notes / Action (For the Report)</label>
+                <textarea
+                    name="description_{{ task.finding_id }}"
+                    class="form-control"
+                    rows="3"
+                >{{ task.description or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status_{{ task.finding_id }}" class="form-control">
+                    <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>
+                        Needs Attention
+                    </option>
+                    <option value="Done" {% if task.status == 'Done' %}selected{% endif %}>
+                        Completed
+                    </option>
+                </select>
+            </div>
+
+            <input type="hidden" name="task_ids[]" value="{{ task.finding_id }}">
+
+        </div>
+    </div>
+    
+    {% set ns.last_id = task.finding_id %}
+    {% endif %}
+
+{% endfor %}
+
+<div class="form-actions">
+    <button type="submit" class="btn btn-success">
+        Save Walkthrough
+    </button>
+</div>
+
+</form>
+
+{% endblock %}

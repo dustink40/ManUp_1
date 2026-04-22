@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}MAN UP – Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="card large-card">
+
+    <h1 class="page-title">MAN UP Dashboard</h1>
+    <p class="muted center-text">Job management and bids — all in one place.</p>
+
+    <div class="dashboard-grid">
+
+        <!-- JOBS -->
+        <div class="dashboard-section">
+            <h2 class="section-title center-text">Jobs</h2>
+            <div class="button-stack">
+                <a href="{{ url_for('add_job') }}" class="btn primary">Add Job</a>
+                <a href="{{ url_for('view_jobs') }}" class="btn ghost">View Jobs</a>
+                <a href="{{ url_for('completed_jobs') }}" class="btn ghost">Completed Jobs</a>
+            </div>
+        </div>
+
+        <!-- BIDS -->
+        <div class="dashboard-section">
+            <h2 class="section-title center-text">Bids & Pricing</h2>
+            <div class="button-stack">
+                <a href="{{ url_for('create_bid') }}" class="btn primary">Create Bid</a>
+                <a href="{{ url_for('view_bids') }}" class="btn ghost">View Bids</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

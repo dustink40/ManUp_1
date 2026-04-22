@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}View Jobs{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>Job List</h1>
+    <p class="muted">All active and past jobs.</p>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Job</th>
+                    <th>Price</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Type</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th style="text-align:center;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for job in jobs %}
+                <tr>
+                    <td>{{ job.job_name }}</td>
+                    <td>${{ "%.2f"|format(job.price) }}</td>
+                    <td>{{ job.projected_start_date }}</td>
+                    <td>{{ job.projected_end_date }}</td>
+
+                    <td>
+                        {% for job_type in job_types %}
+                            {% if job_type.type_id == job.type_id %}
+                                {{ job_type.type_name }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>{{ job.customer_name }}</td>
+
+                    <td>
+                        {% if job.status == "Completed" %}
+                            <span class="status-badge success">Completed</span>
+                        {% elif job.status == "In Progress" %}
+                            <span class="status-badge warning">In Progress</span>
+                        {% else %}
+                            <span class="status-badge neutral">{{ job.status or "Not Set" }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="actions-cell">
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('job_details', job_id=job.job_id) }}"
+                               class="btn small-btn secondary">
+                               View
+                            </a>
+
+                            <a href="{{ url_for('edit_job', job_id=job.job_id) }}"
+                               class="btn small-btn primary">
+                               Edit
+                            </a>
+
+                            <a href="{{ url_for('delete_job', job_id=job.job_id) }}"
+                               class="btn small-btn danger">
+                               Delete
+                            </a>
+
+                            {% if job.status != 'Completed' %}
+                            <form action="{{ url_for('mark_job_as_complete', job_id=job.job_id) }}"
+                                  method="post" class="inline-form">
+                                <button type="submit"
+                                        class="btn small-btn success">
+                                    Complete
+                                </button>
+                            </form>
+                            {% endif %}
+
+                        </div>
+                    </td>
+
+                </tr>
+
+            {% else %}
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        No jobs found.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="button-stack mt-3">
+        <a href="{{ url_for('home') }}" class="btn ghost">Back to Home</a>
+    </div>
+
+</div>
+
+{% endblock %}

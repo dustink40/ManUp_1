@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Walkthrough – Add Findings{% endblock %}
+
+{% block header %}
+<h1>Walkthrough – {{ job.job_name }}</h1>
+
+<div class="actions-inline">
+    <a href="{{ url_for('job_details', job_id=job.job_id) }}"
+       class="btn btn-secondary">
+        Back to Job
+    </a>
+
+    <a href="{{ url_for('walkthrough_report_pdf', job_id=job.job_id) }}"
+       class="btn btn-primary">
+        Download Walkthrough Report
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<h2>Add Area</h2>
+<form method="post">
+    <input type="text"
+           name="new_area"
+           class="form-control mb-2"
+           placeholder="Enter area (Kitchen, Bathroom, Exterior, etc.)"
+           required>
+    <button type="submit" class="btn btn-secondary">
+        Add Area
+    </button>
+</form>
+
+<hr>
+
+<h2>Add Finding</h2>
+<form method="post" enctype="multipart/form-data">
+
+    <div class="form-group">
+        <label>Area</label>
+        <select name="area_id" class="form-control" required>
+            {% for area in areas %}
+            <option value="{{ area.area_id }}">{{ area.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Finding</label>
+        <input type="text"
+               name="problem_text"
+               class="form-control"
+               placeholder="Describe the issue"
+               required>
+    </div>
+
+    <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea name="notes"
+                  class="form-control"
+                  rows="3"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Photos (optional)</label>
+        
+        <div id="file-list" style="margin-bottom: 10px;"></div>
+        
+        <button type="button" class="btn btn-secondary btn-sm" id="add-photo-btn">
+            + Select Photo
+        </button>
+        
+        <input type="file" id="real-file-input" name="images" multiple style="display: none;">
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Add Finding
+    </button>
+</form>
+
+<hr>
+
+<h2>Areas & Findings</h2>
+
+{% for area in areas %}
+<div class="card walkthrough-area">
+
+    <div class="card-header">
+        <strong>{{ area.name }}</strong>
+    </div>
+
+    <div class="card-body">
+
+        {% if findings[area.area_id] %}
+        <ul class="list">
+            
+            {% for f_id, f_group in findings[area.area_id]|groupby('finding_id') %}
+            {% set finding = f_group[0] %}
+            
+            <li class="list-item">
+                <strong>{{ finding.problem_text }}</strong><br>
+
+                {% if finding.notes %}
+                <em>{{ finding.notes }}</em><br>
+                {% endif %}
+
+                <div style="margin-top: 10px; margin-bottom: 10px;">
+                    {% for item in f_group %}
+                        {% if item.filename %}
+                        <a href="{{ url_for('static', filename='uploads/' + item.filename) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + item.filename) }}"
+                                 style="width: 80px; height: 80px; object-fit: cover; border: 1px solid #ccc; margin-right: 5px; border-radius: 4px;"
+                                 class="thumbnail">
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <form method="post"
+                      action="{{ url_for('delete_finding', finding_id=finding.finding_id) }}">
+                    <button type="submit"
+                            class="btn btn-danger btn-sm">
+                        Delete
+                    </button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No findings for this area.</p>
+        {% endif %}
+
+    </div>
+</div>
+{% endfor %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('real-file-input');
+        const addPhotoBtn = document.getElementById('add-photo-btn');
+        const fileListContainer = document.getElementById('file-list');
+        const dataTransfer = new DataTransfer();
+
+        // When custom button is clicked, trigger the hidden file input
+        addPhotoBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // When a file is selected
+        fileInput.addEventListener('change', () => {
+            for (let i = 0; i < fileInput.files.length; i++) {
+                const file = fileInput.files[i];
+                
+                // Add to our virtual pile
+                dataTransfer.items.add(file);
+
+                // Create a text element to show the user what they selected
+                const fileItem = document.createElement('div');
+                fileItem.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #f0f0f0; padding: 5px; margin-bottom: 5px; border-radius: 4px; font-size: 14px;";
+                fileItem.innerHTML = `
+                    <span>📸 ${file.name}</span>
+                    <button type="button" class="btn btn-danger btn-sm" style="padding: 2px 6px; font-size: 12px;">X</button>
+                `;
+                
+                // Allow them to remove a specific file
+                fileItem.querySelector('button').addEventListener('click', function() {
+                    for (let j = 0; j < dataTransfer.items.length; j++) {
+                        if (dataTransfer.items[j].getAsFile() === file) {
+                            dataTransfer.items.remove(j);
+                            break;
+                        }
+                    }
+                    fileItem.remove();
+                    fileInput.files = dataTransfer.files;
+                });
+
+                fileListContainer.appendChild(fileItem);
+            }
+            // Update the real hidden input before submitting
+            fileInput.files = dataTransfer.files;
+        });
+    });
+</script>
+
+{% endblock %}

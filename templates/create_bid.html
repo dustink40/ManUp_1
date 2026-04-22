@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Create Bid{% endblock %}
+
+{% block content %}
+
+<div class="card large-card">
+
+    <h1 class="page-title">Create Job Estimate</h1>
+
+    <form action="{{ url_for('submit_estimate') }}" method="post">
+
+        <!-- COMPANY INFO -->
+        <h2 class="section-title">Company Info</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="date">
+            </div>
+
+            <div class="form-group">
+                <label>Estimate Number</label>
+                <input type="text" name="estimate_number">
+            </div>
+
+            <div class="form-group">
+                <label>Prepared By</label>
+                <input type="text" name="prepared_by">
+            </div>
+
+        </div>
+
+        <!-- CLIENT INFO -->
+        <h2 class="section-title">Client Info</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Customer</label>
+                <input type="text" name="customer">
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <input type="text" name="address">
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email">
+            </div>
+
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" name="phone">
+            </div>
+
+        </div>
+
+        <!-- JOB INFO -->
+        <h2 class="section-title">Job Info</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Projected Start Date</label>
+                <input type="date" name="projected_start_date">
+            </div>
+
+            <div class="form-group">
+                <label>Projected End Date</label>
+                <input type="date" name="projected_end_date">
+            </div>
+
+            <div class="form-group">
+                <label>Estimated Hours / Days</label>
+                <input type="text" name="estimated_hours_days">
+            </div>
+
+        </div>
+
+        <!-- MATERIALS -->
+        <h2 class="section-title">Materials</h2>
+
+        <div class="table-container">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Amount</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="itemTableBody"></tbody>
+        </table>
+        </div>
+
+        <button type="button" class="btn ghost" onclick="addItemRow()">+ Add Material</button>
+
+        <!-- LABOR -->
+        <h2 class="section-title">Labor</h2>
+
+        <div class="table-container">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Rate</th>
+                    <th>Hours</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="taskTableBody"></tbody>
+        </table>
+        </div>
+
+        <button type="button" class="btn ghost" onclick="addTaskRow()">+ Add Task</button>
+
+        <!-- NOTES -->
+        <h2 class="section-title">Notes</h2>
+        <div class="form-group">
+            <textarea name="notes" rows="4"></textarea>
+        </div>
+
+        <!-- TOTALS -->
+        <h2 class="section-title">Totals</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Material Total</label>
+                <input type="number" id="material_total" name="material_total" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Labor Total</label>
+                <input type="number" id="labor_total" name="labor_total" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Other</label>
+                <input type="number" id="other" name="other">
+            </div>
+
+            <div class="form-group">
+                <label>Grand Total</label>
+                <input type="number" id="grand_total" name="grand_total" readonly>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn primary">Save Bid</button>
+            <a href="{{ url_for('view_bids') }}" class="btn ghost">Back to Bids</a>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Logic JS -->
+<script>
+function addItemRow() {
+    const body = document.getElementById("itemTableBody");
+    const row = body.insertRow();
+    row.innerHTML = `
+        <td><input type="text" name="description[]" class="form-control"></td>
+        <td><input type="number" name="quantity[]" class="form-control" min="0" onchange="calcAmount(this)"></td>
+        <td><input type="number" name="price[]" class="form-control" min="0" onchange="calcAmount(this)"></td>
+        <td><input type="number" name="amount[]" class="form-control" readonly></td>
+        <td><button type="button" class="btn danger" onclick="removeRow(this)">Remove</button></td>
+    `;
+}
+
+function calcAmount(input) {
+    const row = input.closest("tr");
+    const qty = parseFloat(row.querySelector('[name="quantity[]"]').value) || 0;
+    const price = parseFloat(row.querySelector('[name="price[]"]').value) || 0;
+    row.querySelector('[name="amount[]"]').value = (qty * price).toFixed(2);
+    updateTotals();
+}
+
+function removeRow(btn) {
+    btn.closest("tr").remove();
+    updateTotals();
+}
+
+function addTaskRow() {
+    const body = document.getElementById("taskTableBody");
+    const row = body.insertRow();
+    row.innerHTML = `
+        <td><input type="text" name="task[]" class="form-control"></td>
+        <td><input type="number" name="labor_price[]" class="form-control" onchange="calcLabor(this)"></td>
+        <td><input type="number" name="hours[]" class="form-control" onchange="calcLabor(this)"></td>
+        <td><input type="number" name="labor_total[]" class="form-control" readonly></td>
+        <td><button type="button" class="btn danger" onclick="removeRow(this)">Remove</button></td>
+    `;
+}
+
+function calcLabor(input) {
+    const row = input.closest("tr");
+    const rate = parseFloat(row.querySelector('[name="labor_price[]"]').value) || 0;
+    const hrs  = parseFloat(row.querySelector('[name="hours[]"]').value) || 0;
+    row.querySelector('[name="labor_total[]"]').value = (rate * hrs).toFixed(2);
+    updateTotals();
+}
+
+function updateTotals() {
+    // material
+    let mTotal = 0;
+    document.querySelectorAll('[name="amount[]"]').forEach(i => {
+        mTotal += parseFloat(i.value) || 0;
+    });
+    document.getElementById("material_total").value = mTotal.toFixed(2);
+
+    // labor
+    let lTotal = 0;
+    document.querySelectorAll('[name="labor_total[]"]').forEach(i => {
+        lTotal += parseFloat(i.value) || 0;
+    });
+    document.getElementById("labor_total").value = lTotal.toFixed(2);
+
+    // other + grand
+    const other = parseFloat(document.getElementById("other").value) || 0;
+    document.getElementById("grand_total").value = (mTotal + lTotal + other).toFixed(2);
+}
+
+document.getElementById("other").addEventListener("input", updateTotals);
+
+</script>
+
+{% endblock %}

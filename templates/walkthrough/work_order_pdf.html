@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Work Order – {{ job.job_name }}</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 40px;
+            color: #222;
+            position: relative;
+        }
+
+        /* Watermark */
+        .watermark {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.08;
+            z-index: -1;
+            text-align: center;
+        }
+
+        .watermark img {
+            width: 60%;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+            color: #111;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #111;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin: 10px 0 6px 0;
+            color: #111;
+        }
+
+        p {
+            font-size: 14px;
+            margin: 4px 0;
+        }
+
+        .work-item {
+            margin-bottom: 28px;
+            padding: 14px 16px;
+            border-left: 4px solid #444;
+            background: #f7f7f7;
+            page-break-inside: avoid;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #ccc;
+            margin: 18px 0;
+        }
+
+        @page {
+            margin: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- MAN-UP Watermark -->
+<div class="watermark">
+    <img src="file:///{{ base_path }}/static/images/MAN-UP.jpg" width="200">
+
+
+</div>
+
+<h1>Work Order</h1>
+<h2>{{ job.job_name }}</h2>
+
+{% for task in tasks %}
+<div class="work-item">
+
+    <h3>Area: {{ task.category_name }}</h3>
+
+    <p><strong>Finding:</strong> {{ task.problem_text }}</p>
+
+    {% if task.description %}
+    <p><strong>Instructions:</strong> {{ task.description }}</p>
+    {% endif %}
+
+    <p><strong>Status:</strong> {{ task.status }}</p>
+
+</div>
+
+{% if not loop.last %}
+<hr>
+{% endif %}
+
+{% endfor %}
+
+</body>
+</html>

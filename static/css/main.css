@@ -1,0 +1,294 @@
+/* -------------------------------------------------------------
+   MAN-UP HANDYMAN SERVICES — Global Theme Stylesheet
+   Applies to ALL PAGES (jobs, bids, walk-throughs, PDFs, etc.)
+--------------------------------------------------------------*/
+
+/* 🛠️ Global Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #111;
+    color: #e7e7e7;
+}
+
+/* =============================================================
+   🔥 BACKGROUND WATERMARK (centered, faded, behind everything)
+============================================================= */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    background: url('/static/images/manup_logo.png') no-repeat center center;
+    background-size: 65%;
+    opacity: 0.04;
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Dark overlay for readability */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: -1;
+}
+
+/* =============================================================
+   🧱 PAGE LAYOUT
+============================================================= */
+.container {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 20px 30px;
+    background: rgba(25, 25, 25, 0.88);
+    backdrop-filter: blur(6px);
+    border-radius: 12px;
+    box-shadow: 0 0 35px rgba(0,0,0,0.6);
+}
+
+/* Section cards */
+.card {
+    background: rgba(35, 35, 35, 0.8);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.45);
+}
+
+/* =============================================================
+   🧭 PAGE HEADER
+============================================================= */
+.page-header {
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+}
+
+.page-header h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* =============================================================
+   🔘 BUTTONS
+============================================================= */
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.25s;
+    display: inline-block;
+}
+
+/* Primary MANUP green */
+.btn.primary {
+    background: #2ecc71;
+    color: #000;
+    font-weight: bold;
+    box-shadow: 0 0 12px rgba(46, 204, 113, 0.7);
+}
+.btn.primary:hover {
+    background: #27ae60;
+    box-shadow: 0 0 18px rgba(46, 204, 113, 0.9);
+}
+
+/* Ghost buttons */
+.btn.ghost {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #888;
+}
+.btn.ghost:hover {
+    border-color: #fff;
+    color: #fff;
+}
+
+/* Danger (deleting jobs/bids) */
+.btn.danger {
+    background: #e74c3c;
+    color: #fff;
+}
+.btn.danger:hover {
+    background: #c0392b;
+}
+
+/* PDF View button / Navigation */
+.btn.outline {
+    border: 1px solid #aaa;
+    color: #ddd;
+}
+.btn.outline:hover {
+    color: #fff;
+    border-color: #fff;
+}
+
+/* =============================================================
+   🧾 TABLES (jobs, bids, work orders, reviews)
+============================================================= */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+table thead {
+    background: rgba(255,255,255,0.03);
+}
+
+table th, table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    text-align: left;
+}
+
+/* White header text */
+table th {
+    color: #fff;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Hover rows */
+table tbody tr:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+/* Completed job highlight */
+.row-complete {
+    background: rgba(46, 204, 113, 0.1);
+}
+.row-complete:hover {
+    background: rgba(46, 204, 113, 0.17);
+}
+
+/* =============================================================
+   📝 FORMS
+============================================================= */
+
+form {
+    display: grid;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+label {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #222;
+    color: #fff;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 120px;
+}
+
+/* Form groups */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media(max-width: 700px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =============================================================
+   📌 NAVIGATION BAR (used in walk-through pages)
+============================================================= */
+
+.navbar {
+    background: rgba(25,25,25,0.95);
+    padding: 18px 25px;
+    margin-bottom: 30px;
+    border-radius: 10px;
+    display: flex;
+    gap: 20px;
+}
+
+.navbar a {
+    color: #bbb;
+    font-size: 16px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.navbar a:hover {
+    color: #fff;
+}
+
+/* =============================================================
+   ⚠️ ALERTS / SUCCESS BOXES
+============================================================= */
+
+.alert {
+    padding: 15px 18px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+.alert.success {
+    background: rgba(46, 204, 113, 0.2);
+    border-left: 4px solid #2ecc71;
+}
+
+.alert.error {
+    background: rgba(231, 76, 60, 0.2);
+    border-left: 4px solid #e74c3c;
+}
+
+/* =============================================================
+   📄 PDF PREVIEW (walk-through -> PDF pages)
+============================================================= */
+.pdf-container {
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    color: #000;
+}
+
+.pdf-container h1, .pdf-container h2, .pdf-container h3 {
+    color: #000;
+}
+
+/* =============================================================
+   🔚 FOOTER
+============================================================= */
+.footer {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 13px;
+    opacity: 0.5;
+}

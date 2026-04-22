@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Add Job{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1 class="page-title">Add New Job</h1>
+
+    {% if error %}
+    <div class="alert alert-error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="{{ url_for('add_job') }}" method="post" class="form-section">
+
+        <!-- JOB INFO -->
+        <h2 class="section-title">Job Information</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="date">Date Created</label>
+                <input type="date" id="date" name="date">
+            </div>
+
+            <div class="form-group">
+                <label for="job_name">Job Name</label>
+                <input type="text" id="job_name" name="job_name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Job Address</label>
+                <input type="text" id="address" name="address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Quoted Price ($)</label>
+                <input type="number" id="price" name="price" required>
+            </div>
+
+            <div class="form-group">
+                <label for="projected_start_date">Projected Start</label>
+                <input type="date" id="projected_start_date" name="projected_start_date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="projected_end_date">Projected End</label>
+                <input type="date" id="projected_end_date" name="projected_end_date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="type_id">Job Type</label>
+                <select name="type_id" id="type_id" class="form-control">
+                    {% for job_type in job_types %}
+                        <option value="{{ job_type[0] }}">{{ job_type[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+
+
+        <!-- CUSTOMER INFO -->
+        <h2 class="section-title">Customer Information</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="customer_name">Customer Name</label>
+                <input type="text" id="customer_name" name="customer_name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customer_phone_number">Phone Number</label>
+                <input type="tel" id="customer_phone_number" name="customer_phone_number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customer_address">Customer Address</label>
+                <input type="text" id="customer_address" name="customer_address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Customer Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group form-full">
+                <label for="job_details">Job Details</label>
+                <textarea id="job_details" name="job_details" rows="4" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Job Status</label>
+                <select id="status" name="status" required>
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Job</button>
+            <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Home</a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

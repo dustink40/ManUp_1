@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bid – {{ bid.estimate_number }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; color: #222; }
+        h1 { font-size: 24px; margin-bottom: 5px; }
+        h2 { font-size: 18px; margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .info-grid { margin: 10px 0; }
+        .info-grid div { margin: 4px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f5f5f5; }
+        .notes { white-space: pre-wrap; }
+        .totals-box { margin-top: 15px; max-width: 300px; }
+        .grand-total { font-size: 18px; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>Bid Details</h1>
+        <p><strong>Date:</strong> {{ bid.date }}</p>
+        <p><strong>Estimate #:</strong> {{ bid.estimate_number }}</p>
+        <p><strong>Prepared By:</strong> {{ bid.prepared_by }}</p>
+    </div>
+</div>
+
+<h2>Customer Info</h2>
+<div class="info-grid">
+    <div><strong>Customer:</strong> {{ bid.customer }}</div>
+    <div><strong>Address:</strong> {{ bid.address }}</div>
+    <div><strong>Phone:</strong> {{ bid.phone }}</div>
+    <div><strong>Email:</strong> {{ bid.email }}</div>
+</div>
+
+<h2>Schedule</h2>
+<div class="info-grid">
+    <div><strong>Projected Start:</strong> {{ bid.projected_start_date }}</div>
+    <div><strong>Projected End:</strong> {{ bid.projected_end_date }}</div>
+    <div><strong>Estimated Hours/Days:</strong> {{ bid.estimated_hours_days }}</div>
+</div>
+
+<h2>Materials</h2>
+<table>
+    <thead>
+        <tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr>
+    </thead>
+    <tbody>
+        {% for item in bid_items %}
+        <tr>
+            <td>{{ item.description }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.price }}</td>
+            <td>${{ item.amount }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Labor</h2>
+<table>
+    <thead>
+        <tr><th>Task</th><th>Rate</th><th>Hours</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+        {% for task in labor_items %}
+        <tr>
+            <td>{{ task.task }}</td>
+            <td>${{ task.labor_price or task.price }}</td>
+            <td>{{ task.hours }}</td>
+            <td>${{ task.labor_total or task.total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if bid.notes %}
+<h2>Notes</h2>
+<p class="notes">{{ bid.notes }}</p>
+{% endif %}
+
+<h2>Totals</h2>
+<div class="totals-box">
+    <div><span>Material Total: </span><span>${{ bid.material_total }}</span></div>
+    <div><span>Labor Total: </span><span>${{ bid.labor_total }}</span></div>
+    <div><span>Other: </span><span>${{ bid.other }}</span></div>
+    <div class="grand-total"><span>Grand Total: </span><span>${{ bid.grand_total }}</span></div>
+</div>
+
+</body>
+</html>

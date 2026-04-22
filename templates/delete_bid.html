@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Bid</title>
+</head>
+<body>
+    <h1>Confirm Deletion</h1>
+    <p>Are you sure you want to delete this bid?</p>
+    <!-- Include job details if necessary -->
+    <form action="{{ url_for('delete_bid', bid_id=bid_id) }}" method="post">
+        <input type="submit" value="Confirm Delete">
+    </form>
+    <a href="{{ url_for('view_bids') }}">Cancel</a>
+</body>
+</html>

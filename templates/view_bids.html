@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}View Bids{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h1>Submitted Bids</h1>
+    <p class="muted">All job estimates you’ve created.</p>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Estimate #</th>
+                    <th>Customer</th>
+                    <th>Address</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th style="text-align:center;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for bid in bids %}
+                <tr>
+                    <td>{{ bid.date }}</td>
+                    <td>{{ bid.estimate_number }}</td>
+                    <td>{{ bid.customer }}</td>
+                    <td>{{ bid.address }}</td>
+                    <td>{{ bid.phone }}</td>
+                    <td>{{ bid.email }}</td>
+
+                    <td class="actions-cell">
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('view_bid', bid_id=bid.bid_id) }}"
+                               class="btn small-btn secondary">
+                                View
+                            </a>
+
+                            <a href="{{ url_for('delete_bid', bid_id=bid.bid_id) }}"
+                               class="btn small-btn danger">
+                                Delete
+                            </a>
+
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        No bids have been submitted yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="button-stack mt-3">
+        <a href="{{ url_for('home') }}" class="btn ghost">Back to Home</a>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Job – {{ job.job_name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; color: #222; }
+        h1 { font-size: 24px; margin-bottom: 5px; }
+        h2 { font-size: 18px; margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+        .info-grid { margin: 10px 0; }
+        .info-grid div { margin: 4px 0; }
+        .notes { white-space: pre-wrap; }
+        ul { list-style: none; padding-left: 0; }
+        li { margin: 4px 0; padding-left: 20px; }
+    </style>
+</head>
+<body>
+
+<h1>{{ job.job_name }}</h1>
+
+<h2>Job Information</h2>
+<div class="info-grid">
+    <div><strong>Address:</strong> {{ job.address }}</div>
+    <div><strong>Price:</strong> ${{ job.price }}</div>
+    <div><strong>Projected Start:</strong> {{ job.projected_start_date }}</div>
+    <div><strong>Projected End:</strong> {{ job.projected_end_date }}</div>
+    <div><strong>Status:</strong> {{ job.status or "Status Not Set" }}</div>
+</div>
+
+<h2>Customer Information</h2>
+<div class="info-grid">
+    <div><strong>Name:</strong> {{ job.customer_name }}</div>
+    <div><strong>Phone:</strong> {{ job.customer_phone_number }}</div>
+    <div><strong>Address:</strong> {{ job.customer_address }}</div>
+    <div><strong>Email:</strong> {{ job.email }}</div>
+</div>
+
+{% if job.job_details %}
+<h2>Job Details</h2>
+<p class="notes">{{ job.job_details }}</p>
+{% endif %}
+
+<h2>Tools Required</h2>
+<ul>
+    {% for tool in tools %}
+    <li>{{ tool.tool_name }}</li>
+    {% else %}
+    <li>No tools required or job type not set.</li>
+    {% endfor %}
+</ul>
+
+<h2>Instructions</h2>
+{% if instructions %}
+<p class="notes">{{ instructions }}</p>
+{% else %}
+<p>No instructions available.</p>
+{% endif %}
+
+</body>
+</html>

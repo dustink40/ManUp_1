@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Job Details – {{ job.job_name }}{% endblock %}
+
+{% block content %}
+
+<div class="card large-card">
+
+    <!-- HEADER -->
+    <h1 class="page-title">{{ job.job_name }}</h1>
+
+    <!-- JOB INFORMATION -->
+    <h2 class="section-title">Job Information</h2>
+    <div class="info-grid">
+        <div><strong>Address:</strong> {{ job.address }}</div>
+        <div><strong>Price:</strong> ${{ job.price }}</div>
+        <div><strong>Projected Start:</strong> {{ job.projected_start_date }}</div>
+        <div><strong>Projected End:</strong> {{ job.projected_end_date }}</div>
+
+        <div>
+            <strong>Job Type:</strong>
+            {% for job_type in job_types %}
+                {% if job_type.type_id == job.type_id %}
+                    {{ job_type.type_name }}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div><strong>Status:</strong> {{ job.status or "Status Not Set" }}</div>
+    </div>
+
+    <!-- CUSTOMER INFORMATION -->
+    <h2 class="section-title">Customer Information</h2>
+    <div class="info-grid">
+        <div><strong>Name:</strong> {{ job.customer_name }}</div>
+        <div><strong>Phone:</strong> {{ job.customer_phone_number }}</div>
+        <div><strong>Address:</strong> {{ job.customer_address }}</div>
+        <div><strong>Email:</strong> {{ job.email }}</div>
+    </div>
+
+    <!-- JOB DETAILS -->
+    {% if job.job_details %}
+        <h2 class="section-title">Job Details</h2>
+        <p class="notes">{{ job.job_details }}</p>
+    {% endif %}
+
+    <!-- TOOLS REQUIRED -->
+    <h2 class="section-title">Tools Required</h2>
+    <ul class="list">
+        {% for tool in tools %}
+            <li class="list-item">
+                <input type="checkbox" checked disabled>
+                {{ tool.tool_name }}
+            </li>
+        {% else %}
+            <li class="muted">No tools required or job type not set.</li>
+        {% endfor %}
+    </ul>
+
+    <!-- INSTRUCTIONS -->
+    <h2 class="section-title">Instructions</h2>
+    {% if instructions %}
+        <p class="notes">{{ instructions }}</p>
+    {% else %}
+        <p class="muted">No instructions available.</p>
+    {% endif %}
+
+    <!-- WALKTHROUGH SECTION -->
+    <h2 class="section-title">Walkthrough</h2>
+
+    <div class="button-stack">
+        <a href="{{ url_for('walkthrough_entry', job_id=job.job_id) }}"
+           class="btn primary">Start / Continue Walkthrough</a>
+
+        <a href="{{ url_for('walkthrough_review', job_id=job.job_id) }}"
+           class="btn ghost">Review Findings</a>
+
+        <a href="{{ url_for('walkthrough_report_pdf', job_id=job.job_id) }}"
+           class="btn ghost">Inspection PDF</a>
+
+        <a href="{{ url_for('walkthrough_work_order_pdf', job_id=job.job_id) }}"
+           class="btn ghost">Work Order PDF</a>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="button-stack mt-2">
+        <a href="{{ url_for('view_jobs') }}" class="btn ghost">Back to Jobs</a>
+        <button onclick="window.print()" class="btn ghost">Print</button>
+        <a href="{{ url_for('download_job_pdf', job_id=job.job_id) }}"
+           class="btn primary">Download PDF</a>
+    </div>
+
+</div>
+
+{% endblock %}
